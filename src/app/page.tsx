@@ -1,3 +1,5 @@
+import { BotaoCurtir } from "./botao-curtir";
+
 export default function Home() {
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-16">
@@ -22,6 +24,8 @@ export default function Home() {
         <p className="mt-8 text-sm text-foreground/50">
           Estamos preparando o site. Volte em breve.
         </p>
+
+        <BotaoCurtir />
       </section>
     </main>
   );
