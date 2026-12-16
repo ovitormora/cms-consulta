@@ -43,3 +43,30 @@ jobs:
       - name: Prettier
         if: ${{ !cancelled() && steps.dependencias.outcome == 'success' }}
         run: npm run format:check
+
+  testes:
+    name: Build e testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Não instala o hook de pre-commit no servidor (script "prepare").
+      HUSKY: 0
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar o Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar as dependências
+        run: npm ci
+
+      # Faz o build, sobe o servidor, roda os testes do Vitest e desliga o servidor.
+      - name: Build e testes
+        run: npm test
