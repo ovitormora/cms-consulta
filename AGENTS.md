@@ -22,7 +22,7 @@ Instruções para agentes de IA que trabalham neste repositório.
 ## Stack
 
 - Next.js 16 (App Router, Turbopack), React 19, TypeScript e Tailwind CSS 4. O código fica em `src/app`.
-- Comandos: `npm run dev`, `npm run lint`, `npm run format` (Prettier) e `npm run build`.
+- Comandos: `npm run dev`, `npm run lint`, `npm run format` (Prettier), `npm run build` e `npm test` (faz o build, sobe o servidor, roda os testes do Vitest em `tests/` e desliga o servidor).
 - Salve arquivos em UTF-8 **sem BOM**. Um BOM no `globals.css` quebra o build do Turbopack.
 
 <!-- BEGIN:nextjs-agent-rules -->
