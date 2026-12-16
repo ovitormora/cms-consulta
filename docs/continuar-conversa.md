@@ -17,7 +17,7 @@ entrevista com um possível cliente e vê, para fins de informação:
   indicada, e um botão "Confirmar na Receita" que copia o CNPJ e abre a
   consulta oficial para a pessoa colar e consultar.
 
-- **Como construir:** opção A, com Next.js 16.2.12 (TypeScript), tela e API
+- **Como construir:** opção A, com Next.js 16.5.2 (TypeScript), tela e API
   juntas, lendo a JUCEMA diretamente. Descartadas: B (Python/FastAPI) e
   C (conector JUCEMA do claude.ai).
 - **Hospedagem:** Vercel, na região de São Paulo.
@@ -27,13 +27,10 @@ entrevista com um possível cliente e vê, para fins de informação:
 - **Histórico:** não guardar as consultas.
 - **Acesso:** só funcionários da CMS. Por enquanto, sem login, mas com limite
   de consultas.
-
-## Propostas do Claude, ainda não confirmadas
-
-- Limite: 10 consultas por minuto por pessoa (IP) e 300 por dia no total,
+- **Limite:** 10 consultas por minuto por pessoa (IP) e 300 por dia no total,
   contadas no Upstash Redis, que guarda só o IP e o número por alguns minutos.
-- Atualizar o Next.js para a 16.5.2. A 16.2.12 tem falhas críticas
-  publicadas, corrigidas na 16.4.5.
+- **Versão do Next.js:** 16.5.2. A 16.2.12, pedida no início, tinha falhas
+  críticas publicadas, corrigidas na 16.4.5.
 
 ## O que foi verificado
 
@@ -63,6 +60,6 @@ entrevista com um possível cliente e vê, para fins de informação:
 1. ~~O usuário escolhe A, B ou C.~~ Feito: A.
 2. ~~Confirmar que o portal da JUCEMA abre na máquina dele.~~ Feito.
    Já existe uma página inicial "em construção" em Next.js.
-3. Confirmar o limite de consultas e a versão do Next.js.
+3. ~~Confirmar o limite de consultas e a versão do Next.js.~~ Feito.
 4. Escrever o documento do projeto e obter a aprovação antes de programar.
 5. Capturar a consulta da JUCEMA com o `reverse-api-engineer`.
