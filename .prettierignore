@@ -1,0 +1,7 @@
+# Skills de agentes de IA instalados de terceiros; não fazem parte do site.
+.agents/
+.claude/
+skills-lock.json
+
+# Gerados pelo npm.
+package-lock.json
