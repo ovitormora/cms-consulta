@@ -1,5 +1,5 @@
 # cms-consulta
-Site de consultas rápidas de CNPJ para clientes da CMS Consultoria Empresarial.
+Site de consultas rápidas de CNPJ para a equipe da CMS Consultoria Empresarial.
 
 > Em construção. Por enquanto, o site mostra apenas uma página inicial.
 

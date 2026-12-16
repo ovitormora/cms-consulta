@@ -4,13 +4,20 @@ Instruções para agentes de IA que trabalham neste repositório.
 
 ## Visão geral do projeto
 
-**cms-consulta** é um site de consultas rápidas de CNPJ para clientes da CMS Consultoria Empresarial.
+**cms-consulta** é um site de consultas rápidas de CNPJ para a equipe da CMS Consultoria Empresarial. A equipe digita o CNPJ durante uma reunião com um possível cliente e vê, só para consulta:
+
+- dados da Junta Comercial do Maranhão (JUCEMA): cadastro, sócios, atividades, abertura e atos;
+- se a empresa é optante pelo Simples Nacional e pelo MEI.
 
 ## Diretrizes
 
 - Idioma: textos da interface, documentação e mensagens voltadas ao usuário em português (pt-BR).
-- Dados de clientes: não registre em logs nem envie a serviços externos dados pessoais além do estritamente necessário para a consulta.
+- Dados de clientes: não registre em logs nem envie a serviços externos dados pessoais além do estritamente necessário para a consulta. Não guarde consultas, resultados nem histórico. Os logs registram só falhas técnicas, sem CNPJ, nome de empresa ou sócios.
 - Segredos: nunca faça commit de chaves de API, `.env` ou credenciais.
+- Fontes: toda informação mostrada indica de onde veio. Um dado ausente aparece como "não disponível", com o motivo, nunca como campo vazio.
+- Sites oficiais: não automatize nem contorne captchas ou outras proteções. Faça só as requisições necessárias.
+- CNPJ: aceite o formato numérico e o alfanumérico.
+- Instalações: peça autorização antes de instalar ferramentas fora do projeto.
 
 ## Stack
 
