@@ -64,11 +64,11 @@ certidões nem a consulta oficial.
 
 ## Abordagens consideradas
 
-| | Abordagem | Vantagens | Desvantagens |
-|---|---|---|---|
-| **A (escolhida)** | Next.js com tela e API juntas, lendo a JUCEMA diretamente | Um projeto só, publicação simples na Vercel, controle total sobre os dados e os avisos | É preciso manter o código que lê o portal se a JUCEMA mudar a página |
-| B | Python (FastAPI) com página simples | Bom para quem prefere Python | Dois mundos (API e página) para publicar e manter |
-| C | Next.js usando o conector JUCEMA do claude.ai | Menos código para ler o portal | No teste, atividades e atos vieram vazios sem aviso, não havia sócios e o criador é desconhecido |
+|                   | Abordagem                                                 | Vantagens                                                                              | Desvantagens                                                                                     |
+| ----------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| **A (escolhida)** | Next.js com tela e API juntas, lendo a JUCEMA diretamente | Um projeto só, publicação simples na Vercel, controle total sobre os dados e os avisos | É preciso manter o código que lê o portal se a JUCEMA mudar a página                             |
+| B                 | Python (FastAPI) com página simples                       | Bom para quem prefere Python                                                           | Dois mundos (API e página) para publicar e manter                                                |
+| C                 | Next.js usando o conector JUCEMA do claude.ai             | Menos código para ler o portal                                                         | No teste, atividades e atos vieram vazios sem aviso, não havia sócios e o criador é desconhecido |
 
 Para hospedar, também foi considerado um servidor próprio no Brasil (VPS). Ele
 foi descartado por exigir manutenção. Um computador no escritório foi
