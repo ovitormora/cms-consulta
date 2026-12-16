@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "brainstorming": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "computedHash": "a7424777b7f81e3eb9b4556d29fe233553736d8255780d3e1feea190fef61fef",
+      "skillPath": "skills/brainstorming/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "reverse-api-engineer": {
+      "commit": "5868caea31f0f50442a716a6a1a993f049a525a6",
+      "computedHash": "37d2215b77b9e66ffab6937d8d76289651825fd086428a84d336250d9242bc5a",
+      "skillPath": "skills/reverse-api-engineer/SKILL.md",
+      "source": "kalil0321/reverse-api-engineer",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
