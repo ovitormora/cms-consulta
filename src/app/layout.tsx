@@ -10,6 +10,9 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  // Nenhum texto usa a fonte mono ainda. Sem preload, o navegador só baixa o
+  // arquivo quando algum elemento usar `font-mono`.
+  preload: false,
 });
 
 export const metadata: Metadata = {
