@@ -18,6 +18,7 @@ Instruções para agentes de IA que trabalham neste repositório.
 - Sites oficiais: não automatize nem contorne captchas ou outras proteções. Faça só as requisições necessárias.
 - CNPJ: aceite o formato numérico e o alfanumérico.
 - Instalações: peça autorização antes de instalar ferramentas fora do projeto.
+- Este arquivo: mantenha aqui só o que é duradouro e útil em todas as sessões e para todos os agentes. Não inclua o estado atual do projeto, tarefas em andamento nem detalhes de uma tarefa específica, e remova o que deixar de cumprir essa regra.
 
 ## Stack
 
