@@ -4,6 +4,8 @@
 # Na primeira vez, defina antes JUCEMA_PONTE_CHAVE no ambiente. Nas seguintes,
 # a chave já gravada no serviço é mantida.
 set -euo pipefail
+# Os arquivos do build precisam ser legíveis pelo usuário "node" do container.
+umask 022
 
 projeto="${1:?Informe o projeto do Google Cloud.}"
 raiz="$(cd "$(dirname "$0")/.." && pwd)"
