@@ -1,5 +1,5 @@
 import { cnpjValido, limparCnpj } from "./cnpj.ts";
-import { motivoDaFalha } from "./jucema.ts";
+import { motivoDaFalha } from "./erros.ts";
 
 // Valida o CNPJ do corpo da requisição, consulta e monta a resposta. O CNPJ
 // vem no corpo, e não no endereço, para não aparecer nos logs de acesso.
@@ -7,6 +7,7 @@ import { motivoDaFalha } from "./jucema.ts";
 export async function responderConsulta(
   request: Request,
   consultar: (cnpj: string) => Promise<object | null>,
+  fonte = "JUCEMA",
 ): Promise<Response> {
   const corpo: unknown = await request.json().catch(() => null);
   const digitado =
@@ -23,16 +24,16 @@ export async function responderConsulta(
     const resultado = await consultar(cnpj);
     if (!resultado) {
       return Response.json(
-        { erro: "Empresa não encontrada na JUCEMA." },
+        { erro: `Empresa não encontrada na ${fonte}.` },
         { status: 404 },
       );
     }
     return Response.json(resultado);
   } catch (erro) {
     const motivo = motivoDaFalha(erro);
-    console.error(`JUCEMA: ${motivo}`);
+    console.error(`${fonte}: ${motivo}`);
     return Response.json(
-      { erro: `A JUCEMA não pôde ser consultada: ${motivo}.` },
+      { erro: `A ${fonte} não pôde ser consultada: ${motivo}.` },
       { status: 502 },
     );
   }

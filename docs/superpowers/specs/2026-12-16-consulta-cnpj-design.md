@@ -153,8 +153,19 @@ descartado por não funcionar em reuniões fora dele.
 ```
 
 O resumo da empresa e o Simples ficam no topo, porque é o que mais se usa na
-conversa. O restante fica em seções logo abaixo. O formato exato das seções
-fica a critério de quem construir.
+conversa. O restante fica em seções logo abaixo. A tela de consulta é a página
+inicial do site, e o site tem só essa tela.
+
+O visual aprovado, construído em `src/app`:
+
+- **Cores** de carimbo de repartição: papel `#F6F7F9`, tinta `#1C2330`, carimbo
+  `#4A3FA6` (o único destaque), regular `#1E7A4C`, atenção `#A85F12` e pauta
+  `#D8DCE4`, com variante para o tema escuro.
+- **Fonte** Atkinson Hyperlegible Next, com algarismos tabulares: distingue O
+  de 0 e l de 1, o que importa no CNPJ com letras e na leitura em voz alta.
+- **Uma coluna** alinhada à esquerda. O nome da empresa é o único texto grande.
+  O histórico de atos é o elemento marcante: uma linha do tempo com o ano na
+  margem, e o único movimento da tela, quando os atos chegam.
 
 ### Botão "Confirmar na Receita"
 
@@ -207,8 +218,10 @@ foi copiado.
   e os demais dados fora do escopo são descartados no servidor.
 - A data de exclusão do Simples pode ser futura. Nesse caso, a tela mostra
   "Optante, com exclusão prevista para" e a data.
-- Ainda não foi verificado se aceita CNPJ alfanumérico. Se não aceitar, a tela
-  avisa que o Simples não pôde ser consultado e mantém o botão da Receita.
+- Aceita o formato do CNPJ alfanumérico: um CNPJ fictício com letras voltou
+  como "não encontrado", e não como inválido.
+- Recusa (403) pedidos com o identificador padrão do Node. As requisições se
+  identificam como `cms-consulta`.
 
 ### Limite de consultas
 
@@ -278,7 +291,6 @@ foi copiado.
 ## A critério de quem construir
 
 - A organização dos componentes e dos módulos.
-- O visual das seções, seguindo o estilo da página inicial atual.
 - Os testes: no mínimo, a validação de CNPJ (numérico e alfanumérico) e a
   leitura da JUCEMA com respostas capturadas e salvas como exemplo.
 - Detalhes de formatação (datas, máscaras, capitalização).
