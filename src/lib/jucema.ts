@@ -3,6 +3,7 @@
 // Por isso, só sintaxe de TypeScript que o Node sabe apagar.
 import * as cheerio from "cheerio";
 import { limparCnpj } from "./cnpj.ts";
+import { ErroDeFonte, motivoDaFalha } from "./erros.ts";
 
 const URL_CONSULTA =
   "https://portal.jucema.ma.gov.br/consulta-empresarial/f/pages/consulta-empresarial/consulta-empresarial-simples.xhtml";
@@ -79,8 +80,7 @@ export type AtosJucema = {
   avisos: string[];
 };
 
-// A mensagem nunca inclui dados da empresa, porque pode ir para os logs.
-export class ErroJucema extends Error {}
+export class ErroJucema extends ErroDeFonte {}
 
 const limpar = (texto: string) => texto.replace(/\s+/g, " ").trim();
 
@@ -306,14 +306,6 @@ async function requisitar(
   });
   if (!resposta.ok) throw new ErroJucema("o portal devolveu um erro");
   return resposta;
-}
-
-export function motivoDaFalha(erro: unknown): string {
-  if (erro instanceof ErroJucema) return erro.message;
-  if (erro instanceof DOMException && erro.name === "TimeoutError") {
-    return "tempo esgotado";
-  }
-  return "falha de conexão";
 }
 
 // Abre o detalhe da empresa e confere o CNPJ. null: não está na JUCEMA.

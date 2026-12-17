@@ -2,13 +2,13 @@ import { expect, inject, test } from "vitest";
 
 const urlBase = inject("urlBase");
 
-test("a página inicial responde 200 e mostra o aviso de construção", async () => {
+test("a página inicial é a consulta de CNPJ", async () => {
   const resposta = await fetch(`${urlBase}/`);
 
   expect(resposta.status).toBe(200);
-  expect(await resposta.text()).toContain(
-    "Estamos preparando o site. Volte em breve.",
-  );
+  const html = await resposta.text();
+  expect(html).toContain("CNPJ da empresa");
+  expect(html).toContain("Consultar");
 });
 
 test("um endereço que não existe responde 404", async () => {
