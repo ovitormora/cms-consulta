@@ -6,7 +6,7 @@ Instruções para agentes de IA que trabalham neste repositório.
 
 **cms-consulta** é um site de consultas rápidas de CNPJ para a equipe da CMS Consultoria Empresarial. A equipe digita o CNPJ durante uma reunião com um possível cliente e vê, só para consulta:
 
-- dados da Junta Comercial do Maranhão (JUCEMA): cadastro, sócios, atividades, abertura e atos;
+- dados da Junta Comercial do Maranhão (JUCEMA): cadastro, último arquivamento, atividades, filiais e atos;
 - se a empresa é optante pelo Simples Nacional e pelo MEI.
 
 ## Diretrizes
