@@ -9,8 +9,10 @@ export type Ponte = { url: string; chave: string };
 // vai para o Cloud Run em São Paulo; sem ela (por exemplo, na máquina de quem
 // desenvolve), o próprio Next.js consulta a JUCEMA.
 export function ponteConfigurada(): Ponte | null {
-  const url = process.env.JUCEMA_PONTE_URL;
-  const chave = process.env.JUCEMA_PONTE_CHAVE;
+  // trim: um espaço ou quebra de linha colado junto no painel da Vercel
+  // invalidaria o endereço ou a chave.
+  const url = process.env.JUCEMA_PONTE_URL?.trim();
+  const chave = process.env.JUCEMA_PONTE_CHAVE?.trim();
   return url && chave ? { url: url.replace(/\/$/, ""), chave } : null;
 }
 
@@ -41,10 +43,19 @@ export async function encaminharOuConsultar(
       status: resposta.status,
       headers: { "Content-Type": "application/json" },
     });
-  } catch {
-    console.error("Ponte da JUCEMA: sem resposta");
+  } catch (erro) {
+    console.error(`Ponte da JUCEMA: sem resposta (${tipoDaFalha(erro)})`);
     return erroDaPonte();
   }
+}
+
+// Só o tipo da falha, para o log: nunca o endereço, a chave ou o CNPJ.
+function tipoDaFalha(erro: unknown): string {
+  if (!(erro instanceof Error)) return "desconhecida";
+  const causa = (erro.cause as { code?: unknown } | undefined)?.code;
+  return [erro.name, typeof causa === "string" ? causa : null]
+    .filter(Boolean)
+    .join(" ");
 }
 
 function erroDaPonte() {
