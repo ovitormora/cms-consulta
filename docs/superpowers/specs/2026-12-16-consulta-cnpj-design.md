@@ -8,8 +8,8 @@ Durante uma reunião ou entrevista com um possível cliente, alguém da equipe d
 CMS Consultoria Empresarial digita o CNPJ da empresa e, em poucos segundos, vê
 na tela:
 
-- os dados da Junta Comercial do Maranhão (JUCEMA): cadastro, sócios,
-  atividades, data de abertura e atos registrados;
+- os dados da Junta Comercial do Maranhão (JUCEMA): cadastro, último
+  arquivamento, atividades, filiais e histórico de atos;
 - se a empresa é optante pelo Simples Nacional (e pelo MEI).
 
 As informações servem **só para consulta durante a conversa**. Não substituem
@@ -25,8 +25,25 @@ certidões nem a consulta oficial.
 - Aceitar CNPJ numérico e alfanumérico (em vigor desde julho de 2026), com ou
   sem pontuação.
 
+## Dados mostrados
+
+São os que a consulta da JUCEMA traz, como no teste `script/consultar_jucema.py`:
+
+- **Empresa:** nome empresarial, CNPJ, NIRE, natureza jurídica, porte,
+  logradouro, bairro, CEP, município, data do ato constitutivo, início da
+  atividade, capital social e capital integralizado.
+- **Último arquivamento:** data, número, descrição e situação.
+- **Atividades:** tipo, nome e código CNAE.
+- **Filiais:** nome, NIRE e CNPJ.
+- **Histórico de atos:** número, data e ato.
+
+Além deles, a opção pelo Simples Nacional e pelo MEI, com as datas, que vem da
+BrasilAPI.
+
 ## Fora do escopo (por enquanto)
 
+- Sócios. A consulta da JUCEMA não traz essa informação.
+- Telefone, e-mail, nome fantasia e outros dados que só a BrasilAPI tem.
 - Login. O site fica aberto, protegido só pelo limite de consultas.
 - Histórico, favoritos ou exportação de consultas.
 - Consulta por nome da empresa. Só por CNPJ.
@@ -83,7 +100,8 @@ descartado por não funcionar em reuniões fora dele.
    inválido, avisa na hora e não consulta nada.
 2. O servidor verifica o limite de consultas (ver abaixo).
 3. O servidor consulta **ao mesmo tempo** a BrasilAPI e a JUCEMA, cada uma com
-   tempo máximo de 15 segundos.
+   tempo máximo de 15 segundos. Os atos da JUCEMA vêm numa consulta à parte,
+   com 30 segundos.
 4. A tela monta o resultado:
    - **A JUCEMA encontrou a empresa:** os dados da JUCEMA aparecem como
      principais. O Simples e o MEI vêm da BrasilAPI.
@@ -96,7 +114,7 @@ descartado por não funcionar em reuniões fora dele.
      que a BrasilAPI tiver e avisa quais partes faltaram.
    - **As duas falharam:** mensagem de erro, com a opção de tentar de novo.
    - **A JUCEMA encontrou a empresa, mas faltou uma parte** (por exemplo,
-     sócios ou atividades): essa parte usa a BrasilAPI, se ela tiver o dado,
+     as atividades): essa parte usa a BrasilAPI, se ela tiver o dado,
      com a fonte "BrasilAPI" na própria seção e o aviso "Não veio da JUCEMA".
      Se nenhuma das duas tiver o dado, aparece "não disponível", com o motivo.
      A fonte é indicada **por seção**, nunca só uma vez para a tela toda.
@@ -122,8 +140,9 @@ descartado por não funcionar em reuniões fora dele.
 │ [ Confirmar na Receita ↗ ]                            │
 │                                                       │
 │ Cadastro      ·  Fonte: JUCEMA                        │
-│ Sócios        ·  Fonte: JUCEMA                        │
+│ Arquivamento  ·  Fonte: JUCEMA                        │
 │ Atividades    ·  Fonte: JUCEMA                        │
+│ Filiais       ·  Fonte: JUCEMA                        │
 │ Atos          ·  Fonte: JUCEMA                        │
 │                                                       │
 │ ⚠ Atos não disponíveis: a JUCEMA não respondeu.       │
@@ -149,10 +168,16 @@ foi copiado.
   pesquisar pelo campo `frmConsulta:nome` (requisição AJAX do PrimeFaces) e
   abrir o detalhe da empresa, que aparece numa janela com abas
   (`frmVisualizar`).
-- **Ainda não se sabe** exatamente quais requisições trazem cada informação nem
-  o formato das respostas. Antes de escrever esse código, a consulta será
-  capturada com o `reverse-api-engineer`, usando o CNPJ de uma empresa pública
-  do Maranhão. Instalar a ferramenta `rae` exige autorização do usuário.
+- As requisições e o formato das respostas já são conhecidos e estão no teste
+  `script/consultar_jucema.py`, que serve de referência. Atividades, filiais e
+  atos ficam em abas, e cada aba exige uma requisição própria.
+- O histórico de atos é a parte lenta: levou de 1,4 a 19 segundos nos testes,
+  variando para a mesma empresa, contra menos de 1 segundo do restante. A ordem
+  dos atos de mesma data também varia entre consultas. Em empresa muito
+  grande, o próprio portal pode falhar, e a tela avisa.
+- Por isso, os atos têm uma rota própria (`/api/jucema/atos`), com tempo
+  máximo de 30 segundos. A rota `/api/jucema` traz o restante, e a tela mostra
+  esse resultado sem esperar pelos atos.
 - Esse código roda **só no servidor** e fica isolado num módulo próprio. Se o
   portal mudar, só esse módulo precisa ser ajustado.
 - Cada campo lido deve ser verificado. Se a página vier num formato
@@ -161,8 +186,11 @@ foi copiado.
 
 ### BrasilAPI
 
-- `https://brasilapi.com.br/api/cnpj/v1/{cnpj}`: dados cadastrais, sócios
-  (`qsa`), atividades, UF, opção pelo Simples e pelo MEI, com as datas.
+- `https://brasilapi.com.br/api/cnpj/v1/{cnpj}`: dados cadastrais,
+  atividades, UF, opção pelo Simples e pelo MEI, com as datas. Os sócios (`qsa`)
+  e os demais dados fora do escopo são descartados no servidor.
+- A data de exclusão do Simples pode ser futura. Nesse caso, a tela mostra
+  "Optante, com exclusão prevista para" e a data.
 - Ainda não foi verificado se aceita CNPJ alfanumérico. Se não aceitar, a tela
   avisa que o Simples não pôde ser consultado e mantém o botão da Receita.
 
@@ -211,7 +239,8 @@ foi copiado.
 ## Escolhas do Claude (podem ser corrigidas)
 
 - Consultar a BrasilAPI e a JUCEMA ao mesmo tempo, para ganhar velocidade.
-- Tempo máximo de 15 segundos por fonte.
+- Tempo máximo de 15 segundos por fonte, exceto o histórico de atos da
+  JUCEMA, com 30 segundos.
 - Usar hash do IP no contador do limite.
 - Liberar a consulta se o contador estiver fora do ar.
 - Resumo e Simples no topo da tela.
@@ -221,12 +250,12 @@ foi copiado.
   divergem.
 - Construir em duas etapas: primeiro a tela com a BrasilAPI, o limite de
   consultas e o Simples, sem depender da JUCEMA; depois a leitura da JUCEMA,
-  quando a captura estiver pronta.
+  com base no teste em Python.
 - Escrever a leitura da JUCEMA como um módulo que funcione tanto dentro da
   Vercel quanto atrás de uma ponte no Brasil, se for preciso.
-- Verificar na captura se a busca da JUCEMA aceita CNPJ (inclusive
-  alfanumérico). Se a busca trouxer mais de um resultado, usar o que tiver o
-  CNPJ exato; se não trouxer nenhum, tratar como "não encontrada".
+- A busca da JUCEMA aceita CNPJ numérico. Falta verificar o alfanumérico. Se a
+  busca trouxer mais de um resultado, usar o que tiver o CNPJ exato; se não
+  trouxer nenhum, tratar como "não encontrada".
 
 ## A critério de quem construir
 
