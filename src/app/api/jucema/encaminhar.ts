@@ -37,15 +37,16 @@ export async function encaminharOuConsultar(
     });
     if (resposta.status === 401) {
       console.error("Ponte da JUCEMA: chave recusada");
-      return erroDaPonte();
+      return erroDaPonte("chave recusada");
     }
     return new Response(await resposta.text(), {
       status: resposta.status,
       headers: { "Content-Type": "application/json" },
     });
   } catch (erro) {
-    console.error(`Ponte da JUCEMA: sem resposta (${tipoDaFalha(erro)})`);
-    return erroDaPonte();
+    const tipo = tipoDaFalha(erro);
+    console.error(`Ponte da JUCEMA: sem resposta (${tipo})`);
+    return erroDaPonte(tipo);
   }
 }
 
@@ -58,9 +59,13 @@ function tipoDaFalha(erro: unknown): string {
     .join(" ");
 }
 
-function erroDaPonte() {
+// detalhe: o tipo técnico da falha, para diagnóstico. Não traz dados.
+function erroDaPonte(detalhe: string) {
   return Response.json(
-    { erro: "A JUCEMA não pôde ser consultada: a ponte não respondeu." },
+    {
+      erro: "A JUCEMA não pôde ser consultada: a ponte não respondeu.",
+      detalhe,
+    },
     { status: 502 },
   );
 }

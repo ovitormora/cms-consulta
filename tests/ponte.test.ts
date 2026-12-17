@@ -8,11 +8,16 @@ const CHAVE = "chave-de-teste-com-mais-de-32-caracteres";
 let ponte: ChildProcess;
 let urlPonte = "";
 
-beforeAll(async () => {
+async function portaLivre(): Promise<number> {
   const livre = createServer().listen(0, "127.0.0.1");
   await once(livre, "listening");
   const porta = (livre.address() as { port: number }).port;
   livre.close();
+  return porta;
+}
+
+beforeAll(async () => {
+  const porta = await portaLivre();
 
   ponte = spawn(process.execPath, ["ponte/servidor.ts"], {
     env: { ...process.env, PORT: String(porta), JUCEMA_PONTE_CHAVE: CHAVE },
@@ -73,10 +78,13 @@ test("o site repassa a consulta à ponte, com a chave", async () => {
 });
 
 test("o site avisa quando a ponte recusa a chave ou não responde", async () => {
-  for (const ponteErrada of [
-    { url: urlPonte, chave: "chave-errada" },
-    { url: "http://127.0.0.1:9", chave: CHAVE },
-  ]) {
+  for (const [ponteErrada, detalhe] of [
+    [{ url: urlPonte, chave: "chave-errada" }, "chave recusada"],
+    [
+      { url: `http://127.0.0.1:${await portaLivre()}`, chave: CHAVE },
+      "TypeError ECONNREFUSED",
+    ],
+  ] as const) {
     const resposta = await encaminharOuConsultar(
       new Request("http://site/api/jucema", { method: "POST", body: "{}" }),
       "/jucema",
@@ -86,6 +94,7 @@ test("o site avisa quando a ponte recusa a chave ou não responde", async () => 
     expect(resposta.status).toBe(502);
     expect(await resposta.json()).toEqual({
       erro: "A JUCEMA não pôde ser consultada: a ponte não respondeu.",
+      detalhe,
     });
   }
 });
