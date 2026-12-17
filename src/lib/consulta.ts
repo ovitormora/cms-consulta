@@ -1,8 +1,9 @@
-import { cnpjValido, limparCnpj } from "@/lib/cnpj";
-import { motivoDaFalha } from "@/lib/jucema";
+import { cnpjValido, limparCnpj } from "./cnpj.ts";
+import { motivoDaFalha } from "./jucema.ts";
 
 // Valida o CNPJ do corpo da requisição, consulta e monta a resposta. O CNPJ
 // vem no corpo, e não no endereço, para não aparecer nos logs de acesso.
+// Usada pelas rotas do Next.js e pela ponte do Cloud Run.
 export async function responderConsulta(
   request: Request,
   consultar: (cnpj: string) => Promise<object | null>,

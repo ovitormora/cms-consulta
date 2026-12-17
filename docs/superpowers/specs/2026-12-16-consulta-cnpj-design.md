@@ -69,10 +69,11 @@ BrasilAPI.
   TypeScript e Tailwind CSS 4, no repositório atual (`src/app`). Antes de
   escrever código, leia os guias em `node_modules/next/dist/docs/`.
   Esta versão tem mudanças em relação a versões anteriores.
-- **Hospedagem:** Vercel, plano Pro (o gratuito não permite uso comercial), com
-  as funções na região de São Paulo (`gru1`). A JUCEMA parece bloquear acessos
-  de fora do Brasil: não respondeu a um servidor nos EUA, mas respondeu de uma
-  máquina no Brasil.
+- **Hospedagem:** o site fica na Vercel, no plano gratuito, com as funções em
+  São Paulo (`gru1`). A JUCEMA não aceita conexões da Vercel, nem em São Paulo
+  (a conexão não abre em 10 segundos), mas aceita o Google Cloud Run em São
+  Paulo, onde já roda o conector JUCEMA. Por isso, as consultas à JUCEMA passam
+  por uma ponte no Cloud Run (veja "Ponte da JUCEMA").
 - **Idioma:** toda a interface em português (pt-BR).
 - **Privacidade:** seguir o `AGENTS.md`. Não registrar dados de clientes nem
   enviá-los a outros serviços além do necessário para a consulta.
@@ -88,7 +89,9 @@ BrasilAPI.
 | C                 | Next.js usando o conector JUCEMA do claude.ai             | Menos código para ler o portal                                                         | No teste, atividades e atos vieram vazios sem aviso, não havia sócios e o criador é desconhecido |
 
 Para hospedar, também foi considerado um servidor próprio no Brasil (VPS). Ele
-foi descartado por exigir manutenção. Um computador no escritório foi
+foi descartado por exigir manutenção. Depois do teste na Vercel, foi
+considerado também levar o site inteiro para o Cloud Run, o que evitaria a
+ponte; o usuário preferiu manter o site na Vercel. Um computador no escritório foi
 descartado por não funcionar em reuniões fora dele.
 
 ## Como funciona
@@ -184,6 +187,19 @@ foi copiado.
   inesperado, o resultado marca a parte como "não disponível" e não mostra
   vazio.
 
+### Ponte da JUCEMA
+
+- Serviço `jucema-ponte` no Cloud Run, região `southamerica-east1`, no projeto
+  do Google Cloud em que já roda o conector JUCEMA. O código fica em `ponte/` e
+  reaproveita `src/lib/jucema.ts`.
+- Atende `POST /jucema` e `POST /jucema/atos`, com o CNPJ no corpo, e só com a
+  chave secreta no cabeçalho `Authorization`. Sem a chave, responde 401, para a
+  ponte não ficar aberta a qualquer um.
+- Na Vercel, as variáveis `JUCEMA_PONTE_URL` e `JUCEMA_PONTE_CHAVE` ligam o
+  repasse. Sem elas, o próprio Next.js consulta a JUCEMA, o que funciona na
+  máquina de quem desenvolve.
+- A chave nunca vai para o repositório.
+
 ### BrasilAPI
 
 - `https://brasilapi.com.br/api/cnpj/v1/{cnpj}`: dados cadastrais,
@@ -215,10 +231,9 @@ foi copiado.
 
 ## Riscos conhecidos
 
-- **A JUCEMA pode bloquear os servidores da Vercel**, mesmo em São Paulo,
-  por serem de nuvem. O primeiro teste depois de publicar responde isso. Se
-  bloquear, a alternativa é uma pequena ponte num servidor no Brasil, que vira
-  uma nova decisão.
+- **A JUCEMA pode passar a bloquear também o Google Cloud.** Hoje ela bloqueia
+  a Vercel (AWS), mas aceita o Cloud Run em São Paulo. Se isso mudar, a ponte e
+  o conector param juntos, e os avisos de "não disponível" mostram o problema.
 - **O portal da JUCEMA pode mudar** e quebrar a leitura. Os avisos de "não
   disponível" evitam que isso passe despercebido.
 - **A BrasilAPI pode estar defasada** em relação à Receita. Isso é mitigado
@@ -227,7 +242,11 @@ foi copiado.
 ## Decidido pelo usuário
 
 - Abordagem A, Next.js (versão atualizada para 16.5.2 por segurança), na
-  Vercel.
+  Vercel, no plano gratuito: o uso não é comercial, e 300 consultas por dia
+  bastam.
+- Consultas à JUCEMA por uma ponte no Google Cloud Run, em São Paulo.
+- Dados mostrados: os que a consulta da JUCEMA traz, mais Simples e MEI. Sem
+  sócios.
 - Simples: resultado da BrasilAPI na hora, com a fonte, e o botão "Confirmar
   na Receita".
 - Empresas de fora do MA e JUCEMA fora do ar: usar a BrasilAPI e avisar.
@@ -251,8 +270,7 @@ foi copiado.
 - Construir em duas etapas: primeiro a tela com a BrasilAPI, o limite de
   consultas e o Simples, sem depender da JUCEMA; depois a leitura da JUCEMA,
   com base no teste em Python.
-- Escrever a leitura da JUCEMA como um módulo que funcione tanto dentro da
-  Vercel quanto atrás de uma ponte no Brasil, se for preciso.
+- Proteger a ponte com uma chave secreta compartilhada com a Vercel.
 - A busca da JUCEMA aceita CNPJ numérico. Falta verificar o alfanumérico. Se a
   busca trouxer mais de um resultado, usar o que tiver o CNPJ exato; se não
   trouxer nenhum, tratar como "não encontrada".

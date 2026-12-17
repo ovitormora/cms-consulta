@@ -1,6 +1,8 @@
-// Leitura da consulta pública da JUCEMA. Use só no servidor.
+// Leitura da consulta pública da JUCEMA. Use só no servidor: roda no Next.js
+// e na ponte do Cloud Run (ponte/servidor.ts), que o Node executa sem build.
+// Por isso, só sintaxe de TypeScript que o Node sabe apagar.
 import * as cheerio from "cheerio";
-import { limparCnpj } from "./cnpj";
+import { limparCnpj } from "./cnpj.ts";
 
 const URL_CONSULTA =
   "https://portal.jucema.ma.gov.br/consulta-empresarial/f/pages/consulta-empresarial/consulta-empresarial-simples.xhtml";
@@ -130,11 +132,13 @@ function lerLinhas<K extends string>(
 // Sessão JSF: cookie JSESSIONID mais o campo javax.faces.ViewState.
 class Portal {
   private tempoMaximoMs = TEMPO_MAXIMO_MS;
+  private cookie: string;
+  private viewState: string;
 
-  private constructor(
-    private cookie: string,
-    private viewState: string,
-  ) {}
+  private constructor(cookie: string, viewState: string) {
+    this.cookie = cookie;
+    this.viewState = viewState;
+  }
 
   static async abrir(): Promise<Portal> {
     const resposta = await requisitar(TEMPO_MAXIMO_MS);

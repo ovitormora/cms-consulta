@@ -24,6 +24,7 @@ Instruções para agentes de IA que trabalham neste repositório.
 
 - Next.js 16 (App Router, Turbopack), React 19, TypeScript e Tailwind CSS 4. O código fica em `src/app`.
 - Comandos: `npm run dev`, `npm run lint`, `npm run format` (Prettier), `npm run build` e `npm test` (faz o build, sobe o servidor, roda os testes do Vitest em `tests/` e desliga o servidor).
+- A ponte da JUCEMA (`ponte/`) roda no Google Cloud Run, porque a JUCEMA não aceita conexões da Vercel. Ela executa `src/lib` direto no Node, sem build: ali, use só TypeScript que o Node sabe apagar (sem `enum` nem parâmetros com `private` no construtor) e importe com a extensão `.ts`.
 - Salve arquivos em UTF-8 **sem BOM**. Um BOM no `globals.css` quebra o build do Turbopack.
 
 <!-- BEGIN:nextjs-agent-rules -->
